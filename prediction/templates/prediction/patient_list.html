@@ -1,0 +1,108 @@
+{% extends 'prediction/base.html' %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Patients</h1>
+        <a href="{% url 'patient-create' %}" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Add New Patient
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if patients %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Last Prediction</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                                <tr>
+                                    <td>{{ patient.first_name }} {{ patient.last_name }}</td>
+                                    <td>{{ patient.age }}</td>
+                                    <td>{{ patient.get_gender_display }}</td>
+                                    <td>
+                                        {% with last_prediction=patient.predictions.first %}
+                                            {% if last_prediction %}
+                                                {{ last_prediction.created_at|date:"M d, Y" }}
+                                                {% if last_prediction.prediction %}
+                                                    <span class="badge bg-danger">High Risk</span>
+                                                {% else %}
+                                                    <span class="badge bg-success">Low Risk</span>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">No predictions</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'patient-detail' patient.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        <a href="{% url 'predict' patient.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-chart-line"></i> New Prediction
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">&laquo; First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted mb-3">No patients have been added yet.</p>
+                    <a href="{% url 'patient-create' %}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add Your First Patient
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,170 @@
+{% extends 'prediction/base.html' %}
+
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Diabetes Risk Prediction Result</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert {% if prediction.prediction %}alert-danger{% else %}alert-success{% endif %}">
+                        <h5 class="alert-heading">
+                            {% if prediction.prediction %}
+                                High Risk of Diabetes
+                            {% else %}
+                                Low Risk of Diabetes
+                            {% endif %}
+                        </h5>
+                        <p class="mb-0">
+                            Prediction probability: {{ prediction.prediction_probability|floatformat:2 }}
+                            ({{ risk_level }} Risk)
+                        </p>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Patient Information</h5>
+                            <table class="table">
+                                <tr>
+                                    <th>Name:</th>
+                                    <td>{{ prediction.patient.first_name }} {{ prediction.patient.last_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Age:</th>
+                                    <td>{{ prediction.patient.age }} years</td>
+                                </tr>
+                                <tr>
+                                    <th>Gender:</th>
+                                    <td>{{ prediction.patient.get_gender_display }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Risk Visualization</h5>
+                            <canvas id="riskGauge"></canvas>
+                        </div>
+                    </div>
+
+                    <h5>Health Indicators</h5>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tr>
+                                <th>High Blood Pressure:</th>
+                                <td>{% if prediction.high_blood_pressure %}Yes{% else %}No{% endif %}</td>
+                                <th>High Cholesterol:</th>
+                                <td>{% if prediction.high_cholesterol %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>BMI:</th>
+                                <td>{{ prediction.bmi }} kg/m²</td>
+                                <th>Smoker:</th>
+                                <td>{% if prediction.smoker %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>Stroke History:</th>
+                                <td>{% if prediction.stroke %}Yes{% else %}No{% endif %}</td>
+                                <th>Heart Disease/Attack:</th>
+                                <td>{% if prediction.heart_disease_or_attack %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>Physical Activity:</th>
+                                <td>{% if prediction.physical_activity %}Yes{% else %}No{% endif %}</td>
+                                <th>Fruits Consumption:</th>
+                                <td>{% if prediction.eats_fruits %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>Vegetables Consumption:</th>
+                                <td>{% if prediction.eats_vegetables %}Yes{% else %}No{% endif %}</td>
+                                <th>Heavy Alcohol Use:</th>
+                                <td>{% if prediction.heavy_alcohol_consumption %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>Healthcare Access:</th>
+                                <td>{% if prediction.has_healthcare_access %}Yes{% else %}No{% endif %}</td>
+                                <th>Avoided Doctor (Cost):</th>
+                                <td>{% if prediction.avoided_doctor_due_to_cost %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>General Health:</th>
+                                <td>{{ prediction.get_general_health_display }}</td>
+                                <th>Mental Health Days:</th>
+                                <td>{{ prediction.mental_health_days }} days</td>
+                            </tr>
+                            <tr>
+                                <th>Physical Health Days:</th>
+                                <td>{{ prediction.physical_health_days }} days</td>
+                                <th>Difficulty Walking:</th>
+                                <td>{% if prediction.difficulty_walking %}Yes{% else %}No{% endif %}</td>
+                            </tr>
+                            <tr>
+                                <th>Education Level:</th>
+                                <td>{{ prediction.get_education_level_display }}</td>
+                                <th>Income Level:</th>
+                                <td>{{ prediction.get_income_level_display }}</td>
+                            </tr>
+                            <tr>
+                                <th>Age Category:</th>
+                                <td>{{ prediction.age_category }}</td>
+                                <th>Prediction Date:</th>
+                                <td>{{ prediction.created_at|date:"F d, Y" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'predict' prediction.patient.id %}" class="btn btn-primary">
+                            <i class="fas fa-redo"></i> New Prediction
+                        </a>
+                        <a href="{% url 'patient-detail' prediction.patient.id %}" class="btn btn-info">
+                            <i class="fas fa-user"></i> Patient Details
+                        </a>
+                        <a href="{% url 'patient-list' %}" class="btn btn-secondary">
+                            <i class="fas fa-list"></i> All Patients
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('riskGauge').getContext('2d');
+    const probability = {{ prediction.prediction_probability }};
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: [probability * 100, (1 - probability) * 100],
+                backgroundColor: [
+                    probability > 0.7 ? '#dc3545' : probability > 0.3 ? '#ffc107' : '#28a745',
+                    '#e9ecef'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            cutout: '70%',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    enabled: false
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,72 @@
+{% extends 'prediction/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}New Prediction{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">New Diabetes Prediction</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">Patient Information</h5>
+                        <p class="mb-0">
+                            <strong>Name:</strong> {{ patient.first_name }} {{ patient.last_name }}<br>
+                            <strong>Age:</strong> {{ patient.age }} years<br>
+                            <strong>Gender:</strong> {{ patient.get_gender_display }}
+                        </p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-chart-line"></i> Make Prediction
+                            </button>
+                            <a href="{% url 'patient-detail' patient.id %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Field Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Pregnancies</dt>
+                        <dd class="col-sm-9">Number of times pregnant</dd>
+
+                        <dt class="col-sm-3">Glucose</dt>
+                        <dd class="col-sm-9">Plasma glucose concentration (2 hours in an oral glucose tolerance test)</dd>
+
+                        <dt class="col-sm-3">Blood Pressure</dt>
+                        <dd class="col-sm-9">Diastolic blood pressure (mm Hg)</dd>
+
+                        <dt class="col-sm-3">Skin Thickness</dt>
+                        <dd class="col-sm-9">Triceps skin fold thickness (mm)</dd>
+
+                        <dt class="col-sm-3">Insulin</dt>
+                        <dd class="col-sm-9">2-Hour serum insulin (mu U/ml)</dd>
+
+                        <dt class="col-sm-3">BMI</dt>
+                        <dd class="col-sm-9">Body mass index (weight in kg/(height in m)²)</dd>
+
+                        <dt class="col-sm-3">Diabetes Pedigree</dt>
+                        <dd class="col-sm-9">Diabetes pedigree function (a function which scores likelihood of diabetes based on family history)</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
